@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Cloud Media Vault</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .star { cursor: pointer; font-size: 1.5rem; color: #cbd5e1; transition: color 0.2s; }
+        .star.active { color: #f59e0b; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #1f2937; }
+        ::-webkit-scrollbar-thumb { background: #4b5563; border-radius: 3px; }
+    </style>
+</head>
+<body class="bg-gray-950 text-gray-100 font-sans min-h-screen">
+
+    <div class="max-w-5xl mx-auto p-4 sm:p-6">
+        <header class="mb-8 border-b border-gray-800 pb-4">
+            <h1 class="text-3xl font-bold text-white tracking-wide">🎬 Cloud Entertainment Vault</h1>
+            <p class="text-gray-400 text-sm mt-1">Live synchronized database for Movies and Series tracking.</p>
+        </header>
+
+        <div id="loadingIndicator" class="text-center py-4 text-amber-400 bg-amber-500/10 border border-amber-500/20 rounded-xl mb-6 text-sm font-medium tracking-wide">
+            Connecting to global cloud engine... Please wait.
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <div class="bg-gray-900 p-5 rounded-xl h-fit border border-gray-800 shadow-2xl">
+                <h2 class="text-xl font-semibold mb-4 text-amber-400">Log Media</h2>
+                <form id="mediaForm" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1">Title</label>
+                        <input type="text" id="title" required placeholder="e.g., The Dark Knight" class="w-full bg-gray-800 text-white p-2 rounded border border-gray-700 focus:outline-none focus:border-amber-400">
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1">Type</label>
+                            <select id="type" class="w-full bg-gray-800 text-white p-2 rounded border border-gray-700 focus:outline-none focus:border-amber-400">
+                                <option value="Movie">Movie</option>
+                                <option value="Series">Series</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1">Genre</label>
+                            <select id="genre" class="w-full bg-gray-800 text-white p-2 rounded border border-gray-700 focus:outline-none focus:border-amber-400">
+                                <option value="Action">Action</option>
+                                <option value="Sci-Fi">Sci-Fi</option>
+                                <option value="Drama">Drama</option>
+                                <option value="Comedy">Comedy</option>
+                                <option value="Thriller">Thriller</option>
+                                <option value="Horror">Horror</option>
+                                <option value="Fantasy">Fantasy</option>
+                                <option value="Mystery">Mystery</option>
+                                <option value="Animation">Animation</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1">Date Watched</label>
+                        <input type="date" id="watchDate" required class="w-full bg-gray-800 text-white p-2 rounded border border-gray-700 focus:outline-none focus:border-amber-400">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1">Your Rating</label>
+                        <div id="starContainer" class="flex space-x-1 py-1">
+                            <span class="star" data-value="1">★</span>
+                            <span class="star" data-value="2">★</span>
+                            <span class="star" data-value="3">★</span>
+                            <span class="star" data-value="4">★</span>
+                            <span class="star" data-value="5">★</span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-gray-950 font-bold p-2.5 rounded transition shadow-md mt-2">
+                        Add Entry
+                    </button>
+                </form>
+            </div>
+
+            <div class="lg:col-span-2 space-y-4">
+                
+                <div class="bg-gray-900 p-4 rounded-xl border border-gray-800 flex flex-col md:flex-row gap-3 items-center justify-between shadow-md">
+                    <div class="w-full md:w-1/3">
+                        <input type="text" id="searchBar" placeholder="Search title or genre..." class="w-full bg-gray-800 text-white px-3 py-2 rounded text-sm border border-gray-700 focus:outline-none focus:border-amber-400">
+                    </div>
+                    
+                    <div class="flex gap-2 w-full md:w-auto overflow-x-auto py-1">
+                        <select id="typeFilter" class="bg-gray-800 text-white px-2.5 py-1.5 rounded text-xs border border-gray-700 focus:outline-none">
+                            <option value="all">All Types</option>
+                            <option value="Movie">Only Movies</option>
+                            <option value="Series">Only Series</option>
+                        </select>
+                        <select id="genreFilter" class="bg-gray-800 text-white px-2.5 py-1.5 rounded text-xs border border-gray-700 focus:outline-none">
+                            <option value="all">All Genres</option>
+                            <option value="Action">Action</option>
+                            <option value="Sci-Fi">Sci-Fi</option>
+                            <option value="Drama">Drama</option>
+                            <option value="Comedy">Comedy</option>
+                            <option value="Thriller">Thriller</option>
+                            <option value="Horror">Horror</option>
+                            <option value="Fantasy">Fantasy</option>
+                            <option value="Mystery">Mystery</option>
+                            <option value="Animation">Animation</option>
+                        </select>
+                    </div>
+
+                    <div class="w-full md:w-auto flex items-center space-x-2 justify-end">
+                        <select id="sortControl" class="bg-gray-800 text-white px-3 py-1.5 rounded text-sm border border-gray-700 focus:outline-none focus:border-amber-400">
+                            <option value="alphaAsc">A - Z</option>
+                            <option value="alphaDesc">Z - A</option>
+                            <option value="dateDesc">Date (Newest)</option>
+                            <option value="dateAsc">Date (Oldest)</option>
+                            <option value="ratingDesc">Highest Rated</option>
+                            <option value="ratingAsc">Lowest Rated</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="mediaList" class="space-y-2.5 max-h-[680px] overflow-y-auto pr-1"></div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+        import { getDatabase, ref, set, push, onValue, remove } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+        // ==========================================
+        // STEP 3 IMPORTANT: PASTE YOUR FIREBASE BLOCK BELOW HERE
+        // ==========================================
+        const firebaseConfig = {
+			  apiKey: "AIzaSyBb-UlZ3xOeaSBitlax2wx4T1n4QxIjTPo",
+			  authDomain: "mediavault-ca564.firebaseapp.com",
+			  projectId: "mediavault-ca564",
+			  storageBucket: "mediavault-ca564.firebasestorage.app",
+			  messagingSenderId: "441174190257",
+			  appId: "1:441174190257:web:f8f4e5affebf6199e05a90"
+			};
+        // ==========================================
+
+        // Initialize Firebase Engines
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const mediaDbRef = ref(db, "watchHistory");
+
+        let mediaCollection = [];
+        let selectedRating = 0;
+
+        const form = document.getElementById('mediaForm');
+        const stars = document.querySelectorAll('#starContainer .star');
+        const listContainer = document.getElementById('mediaList');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+
+        document.getElementById('watchDate').valueAsDate = new Date();
+
+        // Star Control Click Pipeline
+        stars.forEach(star => {
+            star.addEventListener('click', (e) => {
+                selectedRating = parseInt(e.target.getAttribute('data-value'));
+                updateStarDisplay(selectedRating);
+            });
+        });
+
+        function updateStarDisplay(ratingValue) {
+            stars.forEach(star => {
+                const val = parseInt(star.getAttribute('data-value'));
+                if (val <= ratingValue) star.classList.add('active');
+                else star.classList.remove('active');
+            });
+        }
+
+        // READ LIVE FROM CLOUD SERVER
+        onValue(mediaDbRef, (snapshot) => {
+            const data = snapshot.val();
+            mediaCollection = [];
+            
+            if (data) {
+                // Convert database dictionary object into an array structure
+                Object.keys(data).forEach(key => {
+                    mediaCollection.push({ id: key, ...data[key] });
+                });
+            } else {
+                // SEED CODES: If your cloud database is totally blank on run #1, populate it with your personal logs
+                console.log("Database initialized. Seeding historical logs...");
+                seedInitialData();
+                return;
+            }
+
+            loadingIndicator.style.display = 'none';
+            renderMedia();
+        });
+
+        function seedInitialData() {
+            const defaultMediaHistory = [
+                { title: "Demon Slayer", type: "Series", genre: "Animation", date: "2026-05-01", rating: 5 },
+                { title: "Now You See Me", type: "Movie", genre: "Thriller", date: "2026-05-02", rating: 5 },
+                { title: "Brick", type: "Movie", genre: "Drama", date: "2026-05-02", rating: 5 },
+                { title: "Hellboy (2004)", type: "Movie", genre: "Action", date: "2026-05-02", rating: 5 },
+                { title: "Rush Hour 1", type: "Movie", genre: "Action", date: "2026-05-02", rating: 5 },
+                { title: "Arrival", type: "Movie", genre: "Sci-Fi", date: "2026-05-02", rating: 5 },
+                { title: "Power Rangers (2017)", type: "Movie", genre: "Action", date: "2026-05-02", rating: 5 },
+                { title: "Spies in Disguise", type: "Movie", genre: "Animation", date: "2026-05-02", rating: 5 },
+                { title: "Johnny English (2003)", type: "Movie", genre: "Comedy", date: "2026-05-02", rating: 5 },
+                { title: "The Marvels", type: "Movie", genre: "Action", date: "2026-05-02", rating: 5 },
+                { title: "Kubo and the Two Strings", type: "Movie", genre: "Animation", date: "2026-05-02", rating: 5 },
+                { title: "Exhuma", type: "Movie", genre: "Horror", date: "2026-05-02", rating: 5 },
+                { title: "Everything Everywhere All at Once", type: "Movie", genre: "Sci-Fi", date: "2026-05-02", rating: 5 },
+                { title: "Hellboy II: The Golden Army", type: "Movie", genre: "Action", date: "2026-05-02", rating: 5 },
+                { title: "Bullet Train", type: "Movie", genre: "Action", date: "2026-05-02", rating: 5 },
+                { title: "Indiana Jones and the Temple of Doom", type: "Movie", genre: "Action", date: "2026-05-02", rating: 5 },
+                { title: "Uncharted (2022)", type: "Movie", genre: "Action", date: "2026-05-02", rating: 5 },
+                { title: "The Army of the Dead", type: "Movie", genre: "Horror", date: "2026-05-02", rating: 5 },
+                { title: "Johnny English Reborn (2011)", type: "Movie", genre: "Comedy", date: "2026-05-02", rating: 5 },
+                { title: "Upgrade", type: "Movie", genre: "Sci-Fi", date: "2026-05-02", rating: 5 },
+                { title: "The Call (2020)", type: "Movie", genre: "Thriller", date: "2026-05-02", rating: 5 },
+                { title: "Ironheart", type: "Series", genre: "Sci-Fi", date: "2026-05-02", rating: 5 },
+                { title: "The Order", type: "Series", genre: "Drama", date: "2026-05-02", rating: 5 },
+                { title: "Upload", type: "Series", genre: "Comedy", date: "2026-05-02", rating: 5 },
+                { title: "Eyes of Wakanda", type: "Series", genre: "Animation", date: "2026-05-02", rating: 5 },
+                { title: "Fate: The Winx Saga", type: "Series", genre: "Fantasy", date: "2026-05-02", rating: 5 },
+                { title: "Lockwood & Co.", type: "Series", genre: "Mystery", date: "2026-05-02", rating: 5 },
+                { title: "Death Note", type: "Series", genre: "Animation", date: "2026-05-02", rating: 5 },
+                { title: "Titans", type: "Series", genre: "Action", date: "2026-05-02", rating: 5 },
+                { title: "Marvel Zombies", type: "Series", genre: "Animation", date: "2026-05-02", rating: 5 },
+                { title: "Fight or Flight", type: "Movie", genre: "Action", date: "2026-05-03", rating: 5 },
+                { title: "Sinners", type: "Movie", genre: "Thriller", date: "2026-05-03", rating: 5 },
+                { title: "Deadpool & Wolverine", type: "Movie", genre: "Action", date: "2026-05-03", rating: 5 },
+                { title: "Breaking Bad", type: "Series", genre: "Drama", date: "2026-05-03", rating: 5 },
+                { title: "From", type: "Series", genre: "Horror", date: "2026-05-03", rating: 5 },
+                { title: "Peacemaker", type: "Series", genre: "Action", date: "2026-05-03", rating: 5 },
+                { title: "Maze Runner 1 & 2", type: "Movie", genre: "Sci-Fi", date: "2026-05-04", rating: 5 },
+                { title: "Now You See Me 2", type: "Movie", genre: "Thriller", date: "2026-05-04", rating: 5 },
+                { title: "The Killer's Game", type: "Movie", genre: "Action", date: "2026-05-04", rating: 5 },
+                { title: "Superman (2025)", type: "Movie", genre: "Action", date: "2026-05-04", rating: 5 },
+                { title: "Into the Badlands", type: "Series", genre: "Action", date: "2026-05-04", rating: 5 },
+                { title: "Alice in Borderland", type: "Series", genre: "Thriller", date: "2026-05-04", rating: 5 },
+                { title: "Bet", type: "Series", genre: "Drama", date: "2026-05-04", rating: 5 },
+                { title: "Hell Motel", type: "Series", genre: "Horror", date: "2026-05-04", rating: 5 }
+            ];
+            defaultMediaHistory.forEach(item => {
+                push(mediaDbRef, item);
+            });
+        }
+
+        // WRITE NEW LOG TO CLOUD SERVER
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if(selectedRating === 0) {
+                alert("Please click on the stars to rate this title!");
+                return;
+            }
+
+            const newEntry = {
+                title: document.getElementById('title').value.trim(),
+                type: document.getElementById('type').value,
+                genre: document.getElementById('genre').value,
+                date: document.getElementById('watchDate').value,
+                rating: selectedRating
+            };
+
+            // This pushes directly up to Google servers
+            push(mediaDbRef, newEntry);
+            
+            document.getElementById('title').value = '';
+            document.getElementById('watchDate').valueAsDate = new Date();
+            selectedRating = 0;
+            updateStarDisplay(0);
+        });
+
+        // REMOVE FROM CLOUD SERVER
+        window.deleteEntry = function(id) {
+            if(confirm("Permanently erase this title from cloud records?")) {
+                const targetRecordRef = ref(db, `watchHistory/${id}`);
+                remove(targetRecordRef);
+            }
+        }
+
+        // FILTER AND SORT EXECUTION CONTROLS
+        function renderMedia() {
+            let filtered = [...mediaCollection];
+            const searchKeyword = document.getElementById('searchBar').value.toLowerCase().trim();
+            const targetType = document.getElementById('typeFilter').value;
+            const targetGenre = document.getElementById('genreFilter').value;
+            const activeSort = document.getElementById('sortControl').value;
+
+            if (searchKeyword) {
+                filtered = filtered.filter(m => 
+                    m.title.toLowerCase().includes(searchKeyword) || 
+                    m.genre.toLowerCase().includes(searchKeyword)
+                );
+            }
+
+            if (targetType !== 'all') filtered = filtered.filter(m => m.type === targetType);
+            if (targetGenre !== 'all') filtered = filtered.filter(m => m.genre === targetGenre);
+
+            filtered.sort((a, b) => {
+                if (activeSort === 'dateDesc') return new Date(b.date) - new Date(a.date);
+                if (activeSort === 'dateAsc') return new Date(a.date) - new Date(b.date);
+                if (activeSort === 'ratingDesc') return b.rating - a.rating;
+                if (activeSort === 'ratingAsc') return a.rating - b.rating;
+                if (activeSort === 'alphaAsc') return a.title.localeCompare(b.title);
+                if (activeSort === 'alphaDesc') return b.title.localeCompare(a.title);
+                return 0;
+            });
+
+            if (filtered.length === 0) {
+                listContainer.innerHTML = `<div class="text-center py-12 text-gray-500 bg-gray-900 rounded-xl border border-dashed border-gray-800">No entries matched the search criteria.</div>`;
+                return;
+            }
+
+            listContainer.innerHTML = filtered.map(item => {
+                const starsString = '★'.repeat(item.rating) + '☆'.repeat(5 - item.rating);
+                const cleanDate = new Date(item.date).toLocaleDateString('en-US', {
+                    year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC'
+                });
+                const typeBadgeColor = item.type === 'Movie' ? 'bg-sky-500/10 text-sky-400' : 'bg-purple-500/10 text-purple-400';
+
+                return `
+                    <div class="bg-gray-900 p-4 rounded-xl border border-gray-800 flex justify-between items-center hover:border-gray-700 transition shadow-sm">
+                        <div class="space-y-1">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <h3 class="font-bold text-base sm:text-lg text-white leading-tight">${item.title}</h3>
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${typeBadgeColor}">${item.type}</span>
+                                <span class="px-2 py-0.5 rounded text-[10px] font-medium tracking-wide bg-gray-800 text-gray-400">${item.genre}</span>
+                            </div>
+                            <div class="flex items-center space-x-3 text-sm">
+                                <span class="text-amber-400 font-medium tracking-wider text-xs sm:text-sm">${starsString}</span>
+                                <span class="text-gray-700">•</span>
+                                <span class="text-gray-500 text-xs font-mono">${cleanDate}</span>
+                            </div>
+                        </div>
+                        <button onclick="deleteEntry('${item.id}')" class="text-gray-600 hover:text-red-400 p-2 text-xs transition font-semibold tracking-wide">Delete</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        document.getElementById('searchBar').addEventListener('input', renderMedia);
+        document.getElementById('typeFilter').addEventListener('change', renderMedia);
+        document.getElementById('genreFilter').addEventListener('change', renderMedia);
+        document.getElementById('sortControl').addEventListener('change', renderMedia);
+    </script>
+</body>
+</html>
